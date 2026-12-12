@@ -1,0 +1,19 @@
+/* Dashboard charts */
+
+.section-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 28px 0 10px; }
+.section-row .section-title { margin: 0; }
+
+.range-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fff; }
+.range-toggle button { border: 0; background: #fff; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted); }
+.range-toggle button + button { border-left: 1px solid var(--border); }
+.range-toggle button.active { background: var(--primary); color: #fff; }
+
+.chart-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; }
+.chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.chart-card h4 { margin: 0 0 4px; font-size: 15px; }
+.chart-total { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+.chart-empty { height: 260px; display: grid; place-items: center; color: var(--muted); font-size: 14px; text-align: center; }
+
+@media (max-width: 900px) {
+  .chart-grid { grid-template-columns: 1fr; }
+}
