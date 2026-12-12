@@ -4,6 +4,7 @@ import Layout from './components/Layout';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
+import Products from './pages/Products';
 import ComingSoon from './pages/ComingSoon';
 import { useAuth } from './context/AuthContext';
 
@@ -28,7 +29,7 @@ export default function App() {
           </Route>
 
           <Route path="billing" element={<ComingSoon title="Billing" />} />
-          <Route path="products" element={<ComingSoon title="Products" />} />
+          <Route path="products" element={<Products />} />
           <Route path="bills" element={<ComingSoon title="Bills" />} />
         </Route>
       </Route>

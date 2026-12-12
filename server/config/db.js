@@ -8,6 +8,8 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME,
   waitForConnections: true,
   connectionLimit: 10,
+  // Send DATE columns (like expiry_date) as plain "YYYY-MM-DD" text, not JS Date objects
+  dateStrings: ['DATE'],
 });
 
 module.exports = pool;
