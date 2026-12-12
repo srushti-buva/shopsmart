@@ -6,10 +6,11 @@ const authRoutes = require('./routes/authRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const productRoutes = require('./routes/productRoutes');
 const billRoutes = require('./routes/billRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(cors({ origin: process.env.CLIENT_URL, exposedHeaders: ['Content-Disposition'] }));
 app.use(express.json());
 
 app.get('/api/health', async (req, res) => {
@@ -25,6 +26,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/bills', billRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // Central error handler
 app.use((err, req, res, next) => {
