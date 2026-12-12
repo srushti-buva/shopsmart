@@ -1,4 +1,6 @@
 require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const pool = require('./config/db');
@@ -10,7 +12,11 @@ const dashboardRoutes = require('./routes/dashboardRoutes');
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL, exposedHeaders: ['Content-Disposition'] }));
+// CORS is only needed when the React app runs on a different address (local development).
+// In production the server serves the React app itself, so there is nothing to allow.
+if (process.env.CLIENT_URL) {
+  app.use(cors({ origin: process.env.CLIENT_URL, exposedHeaders: ['Content-Disposition'] }));
+}
 app.use(express.json());
 
 app.get('/api/health', async (req, res) => {
@@ -27,6 +33,17 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/bills', billRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+
+// Production: serve the built React app (client/dist) from this same server.
+// Any page address that is not an /api route gets index.html, so refreshing /products works.
+const clientDist = path.join(__dirname, '..', 'client', 'dist');
+if (fs.existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
+    res.sendFile(path.join(clientDist, 'index.html'));
+  });
+}
 
 // Central error handler
 app.use((err, req, res, next) => {

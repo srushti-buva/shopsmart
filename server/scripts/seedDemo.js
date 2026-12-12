@@ -52,6 +52,15 @@ const CUSTOMERS = [
   ['Meera Joshi', '9876500018'],
 ];
 
+// Date helpers that work on plain "YYYY-MM-DD" text, so the result does not depend on
+// the time zone of the computer running this script.
+const pad = (n) => String(n).padStart(2, '0');
+function addDays(dateStr, days) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+const weekdayOf = (dateStr) => new Date(`${dateStr}T00:00:00Z`).getUTCDay();
+
 const toPaise = (n) => Math.round(Number(n) * 100);
 const fromPaise = (p) => p / 100;
 
@@ -85,6 +94,12 @@ async function main() {
 
     await conn.beginTransaction();
 
+    // "Today" and "now" as the database sees them (so demo bills line up with the dashboard)
+    const [[clock]] = await conn.query(
+      "SELECT DATE_FORMAT(CURDATE(), '%Y-%m-%d') AS today, HOUR(NOW()) AS hour, MINUTE(NOW()) AS minute"
+    );
+    const today = clock.today;
+
     // ---- demo staff user (so the staff role can be shown in a demo) ----
     let [staffRows] = await conn.query('SELECT id FROM users WHERE email = ?', ['staff@shopsmart.com']);
     if (staffRows.length === 0) {
@@ -108,11 +123,11 @@ async function main() {
     // ---- products (stock is set at the end, once we know how much was sold) ----
     const products = [];
     for (const p of CATALOGUE) {
-      const expiry = p.expiry === null ? null : new Date(Date.now() + p.expiry * 86400000);
+      const expiry = p.expiry === null ? null : addDays(today, p.expiry);
       const [res] = await conn.query(
         `INSERT INTO products (name, category_id, price, gst_percent, stock_qty, low_stock_limit, expiry_date)
          VALUES (?, ?, ?, ?, 0, ?, ?)`,
-        [p.name, categoryId[p.category], p.price, p.gst, p.low, expiry ? expiry.toISOString().slice(0, 10) : null]
+        [p.name, categoryId[p.category], p.price, p.gst, p.low, expiry]
       );
       products.push({ ...p, id: res.insertId, sold: 0 });
     }
@@ -130,20 +145,22 @@ async function main() {
     }
 
     // ---- build 30 days of bills in memory ----
-    const now = new Date();
     const bills = [];
     for (let daysAgo = 29; daysAgo >= 0; daysAgo--) {
-      const day = new Date(now);
-      day.setDate(day.getDate() - daysAgo);
-      const weekend = day.getDay() === 0 || day.getDay() === 6;
+      const dateStr = addDays(today, -daysAgo);
+      const weekday = weekdayOf(dateStr);
+      const weekend = weekday === 0 || weekday === 6;
       const count = weekend ? randInt(5, 9) : randInt(2, 5);
 
       for (let n = 0; n < count; n++) {
-        const when = new Date(day);
-        const lastHour = daysAgo === 0 ? Math.min(20, now.getHours()) : 20;
+        const lastHour = daysAgo === 0 ? Math.min(20, clock.hour) : 20;
         if (lastHour < 9) continue; // today, but the shop "opens" later than now
-        when.setHours(randInt(9, lastHour), randInt(0, 59), randInt(0, 59), 0);
-        if (when > now) continue;
+        const hh = randInt(9, lastHour);
+        const mm = randInt(0, 59);
+        const ss = randInt(0, 59);
+        // do not create bills in the future
+        if (daysAgo === 0 && (hh > clock.hour || (hh === clock.hour && mm >= clock.minute))) continue;
+        const when = `${dateStr} ${pad(hh)}:${pad(mm)}:${pad(ss)}`;
 
         // 1 to 4 different products per bill
         const chosen = new Map();
@@ -179,8 +196,7 @@ async function main() {
     }
 
     // ---- stock: opening purchase (30 days ago) = sold + stock left now ----
-    const thirtyDaysAgo = new Date(now);
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    const thirtyDaysAgo = `${addDays(today, -30)} 09:00:00`;
     for (const p of products) {
       await conn.query('UPDATE products SET stock_qty = ? WHERE id = ?', [p.stock, p.id]);
       await conn.query(

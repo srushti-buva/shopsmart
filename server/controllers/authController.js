@@ -34,6 +34,13 @@ exports.register = async (req, res, next) => {
     }
 
     const [[{ total }]] = await pool.query('SELECT COUNT(*) AS total FROM users');
+
+    // On a public demo, set ALLOW_REGISTER=false so strangers cannot create accounts.
+    // The very first account (the admin) can still be created.
+    if (total > 0 && process.env.ALLOW_REGISTER === 'false') {
+      return res.status(403).json({ message: 'Sign-up is closed. Please use a demo login.' });
+    }
+
     const role = total === 0 ? 'admin' : 'staff';
 
     const passwordHash = await bcrypt.hash(password, 10);
