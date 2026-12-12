@@ -18,3 +18,14 @@ export function daysUntil(dateStr) {
   today.setHours(0, 0, 0, 0);
   return Math.round((target - today) / 86400000);
 }
+
+// Accepts a timestamp from the API and returns "12 Dec 2026, 11:04 am" in the viewer's time zone
+export function formatDateTime(value) {
+  return new Date(value).toLocaleString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}

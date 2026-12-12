@@ -5,7 +5,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import Products from './pages/Products';
-import ComingSoon from './pages/ComingSoon';
+import Billing from './pages/Billing';
+import Bills from './pages/Bills';
 import { useAuth } from './context/AuthContext';
 
 // "/" sends admin to the dashboard and staff straight to billing
@@ -28,9 +29,9 @@ export default function App() {
             <Route path="dashboard" element={<Dashboard />} />
           </Route>
 
-          <Route path="billing" element={<ComingSoon title="Billing" />} />
+          <Route path="billing" element={<Billing />} />
           <Route path="products" element={<Products />} />
-          <Route path="bills" element={<ComingSoon title="Bills" />} />
+          <Route path="bills" element={<Bills />} />
         </Route>
       </Route>
 

@@ -29,6 +29,7 @@ api.interceptors.response.use(
 // Turns any API error into a message that can be shown to the user
 export function getErrorMessage(error) {
   if (error.response?.data?.message) return error.response.data.message;
+  if (error.response) return `Request failed (error ${error.response.status})`;
   if (error.request) return 'Cannot reach the server. Is the backend running?';
   return 'Something went wrong. Please try again.';
 }
