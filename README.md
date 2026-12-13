@@ -2,12 +2,15 @@
 
 A full-stack web app for small shops (sweet shop, kirana, medical store). The shop owner manages stock, staff create GST bills in seconds, and the owner sees sales analytics on a dashboard.
 
-**Live demo:** _add your deployed link here_
+**Live demo:** https://shopsmart-c7wu.onrender.com
+
+> Hosted on a free plan, so the first load can take up to a minute while the server wakes up.
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | _add demo admin email_ | _add demo password_ |
+| Admin | `admin@shopsmart.com` | `ShopSmart@2026` |
 | Staff | `staff@shopsmart.com` | `staff123` |
+
 
 ## Screenshots
 
